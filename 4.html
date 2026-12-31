@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>過年必備：親戚稱謂 & 紅包計算機</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #fef2f2;
+            background-image: radial-gradient(#fecaca 1px, transparent 1px);
+            background-size: 20px 20px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .gold-border {
+            border: 2px solid #f59e0b;
+            box-shadow: 0 4px 20px rgba(220, 38, 38, 0.15);
+        }
+        .red-envelope-bg {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        }
+        .btn-press {
+            touch-action: manipulation;
+        }
+        .btn-press:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="min-h-screen py-5 sm:py-8 px-3 sm:px-4 flex flex-col items-center justify-between text-gray-800">
+
+    <!-- 主容器 -->
+    <main class="max-w-lg w-full bg-white rounded-2xl sm:rounded-3xl gold-border overflow-hidden my-auto">
+        
+        <!-- 頂部喜氣標題區 -->
+        <div class="red-envelope-bg p-5 sm:p-6 text-center text-white relative">
+            <div class="absolute top-3 left-3 sm:left-4 text-yellow-300 opacity-50 text-xl sm:text-2xl">🧧</div>
+            <div class="absolute top-3 right-3 sm:right-4 text-yellow-300 opacity-50 text-xl sm:text-2xl">🏮</div>
+            <h1 class="text-xl sm:text-3xl font-black tracking-wider text-yellow-300 drop-shadow">
+                親戚稱謂 & 紅包計算機
+            </h1>
+            <p class="text-red-100 text-xs sm:text-sm mt-1">過年走春不尷尬，稱呼、金額一鍵搞定！</p>
+        </div>
+
+        <!-- 頁籤切換 -->
+        <div class="flex border-b border-red-100 bg-red-50/50">
+            <button id="tab-title" onclick="switchTab('title')" class="flex-1 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-red-700 border-b-4 border-red-600 bg-white transition">
+                🗣️ 稱謂計算機
+            </button>
+            <button id="tab-money" onclick="switchTab('money')" class="flex-1 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-gray-500 hover:text-red-600 transition">
+                💰 紅包計算機
+            </button>
+        </div>
+
+        <!-- 區塊 1：稱謂計算機 -->
+        <div id="section-title" class="p-4 sm:p-6 space-y-4 sm:space-y-5">
+            <!-- 我的性別 -->
+            <div class="flex items-center justify-between bg-amber-50 p-3 rounded-xl border border-amber-200">
+                <span class="font-bold text-sm sm:text-base text-amber-900">我的性別：</span>
+                <div class="flex space-x-2">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="myGender" value="1" checked class="peer sr-only" onchange="calculateTitle()">
+                        <span class="px-3 sm:px-4 py-1.5 rounded-lg bg-white border border-amber-300 text-sm sm:text-base text-gray-600 peer-checked:bg-red-600 peer-checked:text-white peer-checked:border-red-600 font-medium transition inline-block">男生 👦</span>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="myGender" value="0" class="peer sr-only" onchange="calculateTitle()">
+                        <span class="px-3 sm:px-4 py-1.5 rounded-lg bg-white border border-amber-300 text-sm sm:text-base text-gray-600 peer-checked:bg-red-600 peer-checked:text-white peer-checked:border-red-600 font-medium transition inline-block">女生 👧</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 關係顯示螢幕 -->
+            <div class="bg-gray-100 p-3.5 sm:p-4 rounded-2xl border-2 border-gray-200 min-h-[105px] sm:min-h-[110px] flex flex-col justify-between">
+                <div class="text-xs text-gray-500 flex justify-between">
+                    <span>關係鏈輸入：</span>
+                    <span id="chain-count">0 層關係</span>
+                </div>
+                <div id="relation-chain" class="text-sm sm:text-base font-medium text-gray-700 my-1 break-words">
+                    我
+                </div>
+                <div class="border-t border-gray-200 pt-2 mt-1 flex items-baseline justify-between gap-2">
+                    <span class="text-xs font-bold text-red-600 shrink-0">對方稱謂：</span>
+                    <span id="title-result" class="text-xl sm:text-2xl font-black text-red-700 text-right">我自己</span>
+                </div>
+            </div>
+
+            <!-- 關係按鍵區 -->
+            <div>
+                <p class="text-xs text-gray-500 mb-2">請依序點擊關係按鈕（支援多層複合關係自動推導）：</p>
+                <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
+                    <button onclick="addRelation('爸爸')" class="btn-press bg-red-50 hover:bg-red-100 text-red-900 font-bold py-2.5 sm:py-3 text-sm sm:text-base rounded-xl border border-red-200 transition">爸爸</button>
+                    <button onclick="addRelation('媽媽')" class="btn-press bg-red-50 hover:bg-red-100 text-red-900 font-bold py-2.5 sm:py-3 text-sm sm:text-base rounded-xl border border-red-200 transition">媽媽</button>
+                    <button onclick="addRelation('老公')" class="btn-press bg-pink-50 hover:bg-pink-100 text-pink-900 font-bold py-2.5 sm:py-3 text-sm sm:text-base rounded-xl border border-pink-200 transition">老公</button>
+                    <button onclick="addRelation('老婆')" class="btn-press bg-pink-50 hover:bg-pink-100 text-pink-900 font-bold py-2.5 sm:py-3 text-sm sm:text-base rounded-xl border border-pink-200 transition">老婆</button>
+                    
+                    <button onclick="addRelation('哥哥')" class="btn-press bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold py-2.5 sm:py-3 text-sm sm:text-base rounded-xl border border-amber-200 transition">哥哥</button>
+                    <button onclick="addRelation('弟弟')" class="btn-press bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold py-2.5 sm:py-3 text-sm sm:text-base rounded-xl border border-amber-200 transition">弟弟</button>
+                    <button onclick="addRelation('姊姊')" class="btn-press bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold py-2.5 sm:py-3 text-sm sm:text-base rounded-xl border border-amber-200 transition">姊姊</button>
+                    <button onclick="addRelation('妹妹')" class="btn-press bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold py-2.5 sm:py-3 text-sm sm:text-base rounded-xl border border-amber-200 transition">妹妹</button>
+                    
+                    <button onclick="addRelation('兒子')" class="btn-press bg-blue-50 hover:bg-blue-100 text-blue-900 font-bold py-2.5 sm:py-3 text-sm sm:text-base rounded-xl border border-blue-200 transition">兒子</button>
+                    <button onclick="addRelation('女兒')" class="btn-press bg-blue-50 hover:bg-blue-100 text-blue-900 font-bold py-2.5 sm:py-3 text-sm sm:text-base rounded-xl border border-blue-200 transition">女兒</button>
+                    <button onclick="undoRelation()" class="btn-press bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2.5 sm:py-3 text-xs sm:text-sm rounded-xl transition">⬅️ 退回</button>
+                    <button onclick="clearRelation()" class="btn-press bg-gray-700 hover:bg-gray-800 text-white font-bold py-2.5 sm:py-3 text-xs sm:text-sm rounded-xl transition">🔄 清空</button>
+                </div>
+            </div>
+
+            <!-- 連動按鈕 -->
+            <div class="pt-1 sm:pt-2">
+                <button onclick="transferToRedEnvelope()" class="btn-press w-full py-3 px-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-red-950 text-sm sm:text-base font-black rounded-xl shadow transition flex items-center justify-center space-x-1.5">
+                    <span class="truncate">計算包給「<span id="btn-target-name">這位親戚</span>」的紅包</span>
+                    <span class="shrink-0">➡️</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 區塊 2：紅包計算機 -->
+        <div id="section-money" class="p-4 sm:p-6 space-y-4 sm:space-y-5 hidden">
+            
+            <!-- 對象分類 -->
+            <div>
+                <label class="block text-sm font-bold text-gray-700 mb-1">1. 紅包對象是誰？</label>
+                <select id="re-target" onchange="updateMoneyForm()" class="w-full p-2.5 sm:p-3 rounded-xl border border-gray-300 bg-white text-sm sm:text-base font-medium focus:ring-2 focus:ring-red-500 focus:outline-none">
+                    <option value="junior">晚輩 / 親戚小孩（姪子、外甥、表堂弟妹等）</option>
+                    <option value="parents">父母 / 公婆 / 岳父母</option>
+                    <option value="grandparents">祖父母 / 外祖父母（阿公阿嬤）</option>
+                    <option value="own_child">自己的小孩</option>
+                    <option value="elder_relative">其他長輩（叔伯姑姨舅等）</option>
+                </select>
+            </div>
+
+            <!-- 晚輩/小孩專屬選項：年齡與就學狀態 -->
+            <div id="junior-options" class="space-y-3.5 sm:space-y-4 bg-red-50/60 p-3.5 sm:p-4 rounded-2xl border border-red-100">
+                <div>
+                    <label class="block text-sm font-bold text-red-900 mb-1">2. 對方目前的就學狀態 / 階段：</label>
+                    <select id="re-stage" onchange="syncAgeFromStage()" class="w-full p-2.5 rounded-xl border border-red-200 bg-white text-sm sm:text-base font-medium focus:ring-2 focus:ring-red-500 focus:outline-none">
+                        <option value="baby">學齡前 / 幼兒園 (0~6歲)</option>
+                        <option value="elementary" selected>國小 (7~12歲)</option>
+                        <option value="junior_high">國中 (13~15歲)</option>
+                        <option value="senior_high">高中 / 高職 (16~18歲)</option>
+                        <option value="college">大學 / 專科 (19~22歲)</option>
+                        <option value="grad">研究所 / 剛出社會未婚 (23歲以上)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-sm font-bold text-red-900 mb-1">
+                        <label for="re-age">3. 實際年齡（輔助微調）：</label>
+                        <span class="text-red-600"><span id="age-display">10</span> 歲</span>
+                    </div>
+                    <input type="range" id="re-age" min="0" max="30" value="10" oninput="syncStageFromAge()" class="w-full h-2 bg-red-200 rounded-lg appearance-none accent-red-600 cursor-pointer">
+                    <div class="flex justify-between text-xs text-gray-400 mt-1">
+                        <span>0歲</span>
+                        <span>10歲</span>
+                        <span>20歲</span>
+                        <span>30歲</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 親疏程度與自身財力 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">交情 / 親疏程度</label>
+                    <select id="re-closeness" onchange="calculateRedEnvelope()" class="w-full p-2.5 rounded-xl border border-gray-300 bg-white text-sm font-medium">
+                        <option value="0.8">點頭之交 / 遠親</option>
+                        <option value="1" selected>一般正常往來</option>
+                        <option value="1.5">非常親近 / 常照顧我</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">自身經濟預算</label>
+                    <select id="re-budget" onchange="calculateRedEnvelope()" class="w-full p-2.5 rounded-xl border border-gray-300 bg-white text-sm font-medium">
+                        <option value="0.7">小資剛起步 / 學生</option>
+                        <option value="1" selected>一般上班族</option>
+                        <option value="1.5">手頭寬裕 / 年終不錯</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 紅包金額結果卡片 -->
+            <div class="red-envelope-bg rounded-2xl p-4 sm:p-5 text-white shadow-lg relative overflow-hidden">
+                <div class="text-red-200 text-xs font-medium mb-1">建議紅包金額（台灣習俗雙數吉利數字）</div>
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span class="text-base sm:text-lg font-bold text-yellow-300">NT$</span>
+                    <span id="money-result" class="text-3xl sm:text-4xl font-black text-yellow-300 tracking-tight">1,200</span>
+                    <span id="money-range" class="text-xs text-red-100">(一般行情: 600 ~ 1,200)</span>
+                </div>
+                <div id="money-advice" class="mt-3 pt-3 border-t border-red-500/50 text-xs text-red-100 leading-relaxed">
+                    💡 國小階段開始對金錢有概念，包 600 至 1,200 元最為合適，既討喜又不造成家長負擔。
+                </div>
+            </div>
+
+            <!-- 紅包禁忌小提醒 -->
+            <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 text-xs text-amber-900 space-y-1 leading-relaxed">
+                <p class="font-bold">🧧 台灣過年紅包小百科：</p>
+                <p>• 金額必須是<strong>雙數</strong>（如 600, 1200, 1600, 2000, 2600, 3600, 6000, 6600），避開單數與諧音不吉的「4」。</p>
+                <p>• 給長輩的紅包建議「逐年增加」或「持平」，代表祝福長輩福壽延年。</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 頁尾 IG 追蹤引導區塊 -->
+    <footer class="mt-6 mb-2 text-center max-w-lg w-full px-2">
+        <div class="bg-white/85 backdrop-blur-sm border border-red-200/80 rounded-2xl py-3 px-4 shadow-sm">
+            <p class="text-xs sm:text-sm text-gray-600 mb-2">
+                如果這個小工具對你有幫助，歡迎追蹤支持 ❤️
+            </p>
+            <a href="https://www.instagram.com/ppdaily2025/" target="_blank" rel="noopener noreferrer" 
+               class="btn-press inline-flex items-center justify-center space-x-1.5 bg-gradient-to-r from-purple-600 via-pink-600 to-orange-500 hover:opacity-90 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow transition">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                </svg>
+                <span> IG：ppdaily2025</span>
+            </a>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 第一部分：進階親戚稱謂關係疊代推導引擎
+        // ==========================================
+        let chain = [];
+
+        // 關係代號映射表：
+        // f:父, m:母, h:夫, w:妻, ob:兄, lb:弟, os:姊, ls:妹, s:子, d:女
+        const tokenMap = {
+            "爸爸": "f", "媽媽": "m",
+            "老公": "h", "老婆": "w",
+            "哥哥": "ob", "弟弟": "lb",
+            "姊姊": "os", "妹妹": "ls",
+            "兒子": "s", "女兒": "d"
+        };
+
+        // 通用狀態轉換規則（透過不斷化簡相鄰兩層關係，支援無限層級複雜親戚推導）
+        const baseReductionRules = [
+            // 1. 自己與配偶的還原
+            { pattern: /^h,w$/, target: "" },
+            { pattern: /^w,h$/, target: "" },
+            { pattern: /,h,w$/, target: "" },
+            { pattern: /,w,h$/, target: "" },
+
+            // 2. 父母的平輩還原（解決「老婆的姊姊的爸爸 = 岳父」、「爸爸的哥哥的爸爸 = 阿公」等所有同輩延伸）
+            { pattern: /(^|,)ob,f$/, target: "$1f" },
+            { pattern: /(^|,)lb,f$/, target: "$1f" },
+            { pattern: /(^|,)os,f$/, target: "$1f" },
+            { pattern: /(^|,)ls,f$/, target: "$1f" },
+            { pattern: /(^|,)ob,m$/, target: "$1m" },
+            { pattern: /(^|,)lb,m$/, target: "$1m" },
+            { pattern: /(^|,)os,m$/, target: "$1m" },
+            { pattern: /(^|,)ls,m$/, target: "$1m" },
+
+            // 3. 父母的配偶還原
+            { pattern: /(^|,)f,w$/, target: "$1m" },
+            { pattern: /(^|,)m,h$/, target: "$1f" },
+
+            // 4. 子女的平輩還原（兒子的哥哥/弟弟=兒子，兒子的姊姊/妹妹=女兒）
+            { pattern: /(^|,)s,ob$/, target: "$1s" },
+            { pattern: /(^|,)s,lb$/, target: "$1s" },
+            { pattern: /(^|,)s,os$/, target: "$1d" },
+            { pattern: /(^|,)s,ls$/, target: "$1d" },
+            { pattern: /(^|,)d,ob$/, target: "$1s" },
+            { pattern: /(^|,)d,lb$/, target: "$1s" },
+            { pattern: /(^|,)d,os$/, target: "$1d" },
+            { pattern: /(^|,)d,ls$/, target: "$1d" },
+
+            // 5. 父母的子女（自己的兄弟姊妹）
+            { pattern: /^f,s$/, target: "me_or_bro" },
+            { pattern: /^m,s$/, target: "me_or_bro" },
+            { pattern: /^f,d$/, target: "me_or_sis" },
+            { pattern: /^m,d$/, target: "me_or_sis" },
+
+            // 6. 中間節點的同輩互相回推（例如：爸爸的哥哥的弟弟 = 伯父/叔叔、老婆的姊姊的妹妹 = 老婆/大姨子/小姨子）
+            { pattern: /(^|,)f,ob,lb$/, target: "$1f_bro" },
+            { pattern: /(^|,)f,lb,ob$/, target: "$1f_bro" },
+            { pattern: /(^|,)f,os,ls$/, target: "$1f_sis" },
+            { pattern: /(^|,)f,ls,os$/, target: "$1f_sis" },
+            { pattern: /(^|,)f,ob,ls$/, target: "$1f_sis" },
+            { pattern: /(^|,)f,lb,os$/, target: "$1f_sis" },
+            { pattern: /(^|,)f,os,lb$/, target: "$1f_bro" },
+            { pattern: /(^|,)f,ls,ob$/, target: "$1f_bro" },
+
+            { pattern: /(^|,)m,ob,lb$/, target: "$1m_bro" },
+            { pattern: /(^|,)m,lb,ob$/, target: "$1m_bro" },
+            { pattern: /(^|,)m,os,ls$/, target: "$1m_sis" },
+            { pattern: /(^|,)m,ls,os$/, target: "$1m_sis" },
+            { pattern: /(^|,)m,ob,ls$/, target: "$1m_sis" },
+            { pattern: /(^|,)m,lb,os$/, target: "$1m_sis" },
+            { pattern: /(^|,)m,os,lb$/, target: "$1m_bro" },
+            { pattern: /(^|,)m,ls,ob$/, target: "$1m_bro" },
+
+            { pattern: /(^|,)w,os,ls$/, target: "$1w_or_sis" },
+            { pattern: /(^|,)w,ls,os$/, target: "$1w_or_sis" },
+            { pattern: /(^|,)w,ob,ls$/, target: "$1w_or_sis" },
+            { pattern: /(^|,)w,lb,os$/, target: "$1w_or_sis" },
+            { pattern: /(^|,)w,ob,lb$/, target: "$1w_bro" },
+            { pattern: /(^|,)w,lb,ob$/, target: "$1w_bro" },
+            { pattern: /(^|,)w,os,lb$/, target: "$1w_bro" },
+            { pattern: /(^|,)w,ls,ob$/, target: "$1w_bro" },
+
+            { pattern: /(^|,)h,ob,lb$/, target: "$1h_or_bro" },
+            { pattern: /(^|,)h,lb,ob$/, target: "$1h_or_bro" },
+            { pattern: /(^|,)h,os,lb$/, target: "$1h_or_bro" },
+            { pattern: /(^|,)h,ls,ob$/, target: "$1h_or_bro" },
+            { pattern: /(^|,)h,os,ls$/, target: "$1h_sis" },
+            { pattern: /(^|,)h,ls,os$/, target: "$1h_sis" },
+            { pattern: /(^|,)h,ob,ls$/, target: "$1h_sis" },
+            { pattern: /(^|,)h,lb,os$/, target: "$1h_sis" },
+
+            // 7. 祖父母/外祖父母的子女（伯叔姑舅姨）
+            { pattern: /(^|,)f,f,s$/, target: "$1f_bro" },
+            { pattern: /(^|,)f,m,s$/, target: "$1f_bro" },
+            { pattern: /(^|,)f,f,d$/, target: "$1f_sis" },
+            { pattern: /(^|,)f,m,d$/, target: "$1f_sis" },
+            { pattern: /(^|,)m,f,s$/, target: "$1m_bro" },
+            { pattern: /(^|,)m,m,s$/, target: "$1m_bro" },
+            { pattern: /(^|,)m,f,d$/, target: "$1m_sis" },
+            { pattern: /(^|,)m,m,d$/, target: "$1m_sis" },
+
+            // 8. 伯叔姑舅姨的平輩延伸
+            { pattern: /(^|,)f_bro,ob$/, target: "$1f,ob" },
+            { pattern: /(^|,)f_bro,lb$/, target: "$1f,lb" },
+            { pattern: /(^|,)f_bro,os$/, target: "$1f,os" },
+            { pattern: /(^|,)f_bro,ls$/, target: "$1f,ls" },
+            { pattern: /(^|,)f_sis,ob$/, target: "$1f,ob" },
+            { pattern: /(^|,)f_sis,lb$/, target: "$1f,lb" },
+            { pattern: /(^|,)f_sis,os$/, target: "$1f,os" },
+            { pattern: /(^|,)f_sis,ls$/, target: "$1f,ls" },
+            { pattern: /(^|,)m_bro,ob$/, target: "$1m,ob" },
+            { pattern: /(^|,)m_bro,lb$/, target: "$1m,lb" },
+            { pattern: /(^|,)m_bro,os$/, target: "$1m,os" },
+            { pattern: /(^|,)m_bro,ls$/, target: "$1m,ls" },
+            { pattern: /(^|,)m_sis,ob$/, target: "$1m,ob" },
+            { pattern: /(^|,)m_sis,lb$/, target: "$1m,lb" },
+            { pattern: /(^|,)m_sis,os$/, target: "$1m,os" },
+            { pattern: /(^|,)m_sis,ls$/, target: "$1m,ls" }
+        ];
+
+        // 完整稱謂對照字典
+        const exactTitles = {
+            "": "我自己",
+            "f": "爸爸 (父親)",
+            "m": "媽媽 (母親)",
+            "h": "老公 (丈夫)",
+            "w": "老婆 (妻子)",
+            "ob": "哥哥",
+            "lb": "弟弟",
+            "os": "姊姊",
+            "ls": "妹妹",
+            "ob/lb": "哥哥 / 弟弟",
+            "os/ls": "姊姊 / 妹妹",
+            "me_or_bro": "我自己 / 哥哥 / 弟弟",
+            "me_or_sis": "我自己 / 姊姊 / 妹妹",
+            "w_or_sis": "老婆 / 大姨子 / 小姨子",
+            "w_bro": "大舅子 / 小舅子",
+            "h_or_bro": "老公 / 大伯 / 小叔",
+            "h_sis": "大姑 / 小姑",
+            "s": "兒子",
+            "d": "女兒",
+
+            // 父母長輩
+            "f,f": "阿公 (祖父)",
+            "f,m": "阿嬤 (祖母)",
+            "m,f": "外公 (外祖父)",
+            "m,m": "外婆 (外祖母)",
+            "f,f,f": "曾祖父 (阿祖)",
+            "f,f,m": "曾祖母 (阿祖)",
+            "f,m,f": "外曾祖父 (太外公)",
+            "f,m,m": "外曾祖母 (太外婆)",
+            "m,f,f": "外曾祖父 (太外公)",
+            "m,f,m": "外曾祖母 (太外婆)",
+            "m,m,f": "外曾祖父 (太外公)",
+            "m,m,m": "外曾祖母 (太外婆)",
+
+            // 爸媽的兄弟姊妹及其配偶
+            "f,ob": "伯父 (阿伯)",
+            "f,ob,w": "伯母",
+            "f,lb": "叔叔",
+            "f,lb,w": "嬸嬸",
+            "f_bro": "伯父 / 叔叔",
+            "f_bro,w": "伯母 / 嬸嬸",
+            "f,os": "姑姑 (大姑)",
+            "f,ls": "姑姑 (小姑)",
+            "f_sis": "姑姑",
+            "f,os,h": "姑丈",
+            "f,ls,h": "姑丈",
+            "f_sis,h": "姑丈",
+
+            "m,ob": "舅舅 (大舅)",
+            "m,lb": "舅舅 (小舅)",
+            "m_bro": "舅舅",
+            "m,ob,w": "舅媽",
+            "m,lb,w": "舅媽",
+            "m_bro,w": "舅媽",
+            "m,os": "阿姨 (大姨)",
+            "m,ls": "阿姨 (小姨)",
+            "m_sis": "阿姨",
+            "m,os,h": "姨丈",
+            "m,ls,h": "姨丈",
+            "m_sis,h": "姨丈",
+
+            // 祖輩的兄弟姊妹（伯公/叔公/姑婆/舅公/姨婆）
+            "f,f,ob": "伯公",
+            "f,f,ob,w": "伯婆",
+            "f,f,lb": "叔公",
+            "f,f,lb,w": "嬸婆",
+            "f,f,os": "姑婆",
+            "f,f,ls": "姑婆",
+            "f,f,os,h": "姑丈公",
+            "f,f,ls,h": "姑丈公",
+            "f,m,ob": "舅公",
+            "f,m,lb": "舅公",
+            "f,m,ob,w": "舅婆",
+            "f,m,lb,w": "舅婆",
+            "f,m,os": "姨婆",
+            "f,m,ls": "姨婆",
+            "f,m,os,h": "姨丈公",
+            "f,m,ls,h": "姨丈公",
+            "m,f,ob": "外伯公",
+            "m,f,lb": "外叔公",
+            "m,f,os": "外姑婆",
+            "m,f,ls": "外姑婆",
+            "m,m,ob": "外舅公",
+            "m,m,lb": "外舅公",
+            "m,m,os": "外姨婆",
+            "m,m,ls": "外姨婆",
+
+            // 兄弟姊妹的配偶與子女
+            "ob,w": "大嫂 / 嫂嫂",
+            "lb,w": "弟媳 / 弟妹",
+            "os,h": "姊夫",
+            "ls,h": "妹夫",
+            "ob,s": "姪子",
+            "ob,d": "姪女",
+            "lb,s": "姪子",
+            "lb,d": "姪女",
+            "os,s": "外甥",
+            "os,d": "外甥女",
+            "ls,s": "外甥",
+            "ls,d": "外甥女",
+            "ob,s,w": "姪媳婦",
+            "lb,s,w": "姪媳婦",
+            "ob,d,h": "姪女婿",
+            "lb,d,h": "姪女婿",
+            "os,s,w": "外甥媳婦",
+            "ls,s,w": "外甥媳婦",
+            "os,d,h": "外甥女婿",
+            "ls,d,h": "外甥女婿",
+            "ob,s,s": "姪孫",
+            "ob,s,d": "姪孫女",
+            "lb,s,s": "姪孫",
+            "lb,s,d": "姪孫女",
+            "os,s,s": "外甥孫",
+            "os,s,d": "外甥孫女",
+            "ls,s,s": "外甥孫",
+            "ls,s,d": "外甥孫女",
+
+            // 堂親及其配偶、子女
+            "f,ob,s": "堂哥 / 堂弟",
+            "f,lb,s": "堂哥 / 堂弟",
+            "f_bro,s": "堂哥 / 堂弟",
+            "f,ob,d": "堂姊 / 堂妹",
+            "f,lb,d": "堂姊 / 堂妹",
+            "f_bro,d": "堂姊 / 堂妹",
+            "f,ob,s,w": "堂嫂 / 堂弟媳",
+            "f,lb,s,w": "堂嫂 / 堂弟媳",
+            "f_bro,s,w": "堂嫂 / 堂弟媳",
+            "f,ob,d,h": "堂姊夫 / 堂妹夫",
+            "f,lb,d,h": "堂姊夫 / 堂妹夫",
+            "f_bro,d,h": "堂姊夫 / 堂妹夫",
+            "f,ob,s,s": "堂姪",
+            "f,lb,s,s": "堂姪",
+            "f_bro,s,s": "堂姪",
+            "f,ob,s,d": "堂姪女",
+            "f,lb,s,d": "堂姪女",
+            "f_bro,s,d": "堂姪女",
+            "f,ob,d,s": "堂外甥",
+            "f,lb,d,s": "堂外甥",
+            "f_bro,d,s": "堂外甥",
+            "f,ob,d,d": "堂外甥女",
+            "f,lb,d,d": "堂外甥女",
+            "f_bro,d,d": "堂外甥女",
+
+            // 表親及其配偶、子女
+            "f,os,s": "表哥 / 表弟",
+            "f,ls,s": "表哥 / 表弟",
+            "f_sis,s": "表哥 / 表弟",
+            "f,os,d": "表姊 / 表妹",
+            "f,ls,d": "表姊 / 表妹",
+            "f_sis,d": "表姊 / 表妹",
+            "m,ob,s": "表哥 / 表弟",
+            "m,lb,s": "表哥 / 表弟",
+            "m_bro,s": "表哥 / 表弟",
+            "m,ob,d": "表姊 / 表妹",
+            "m,lb,d": "表姊 / 表妹",
+            "m_bro,d": "表姊 / 表妹",
+            "m,os,s": "表哥 / 表弟",
+            "m,ls,s": "表哥 / 表弟",
+            "m_sis,s": "表哥 / 表弟",
+            "m,os,d": "表姊 / 表妹",
+            "m,ls,d": "表姊 / 表妹",
+            "m_sis,d": "表姊 / 表妹",
+
+            "f,os,s,w": "表嫂 / 表弟媳",
+            "f,ls,s,w": "表嫂 / 表弟媳",
+            "f_sis,s,w": "表嫂 / 表弟媳",
+            "m,ob,s,w": "表嫂 / 表弟媳",
+            "m,lb,s,w": "表嫂 / 表弟媳",
+            "m_bro,s,w": "表嫂 / 表弟媳",
+            "m,os,s,w": "表嫂 / 表弟媳",
+            "m,ls,s,w": "表嫂 / 表弟媳",
+            "m_sis,s,w": "表嫂 / 表弟媳",
+
+            "f,os,d,h": "表姊夫 / 表妹夫",
+            "f,ls,d,h": "表姊夫 / 表妹夫",
+            "f_sis,d,h": "表姊夫 / 表妹夫",
+            "m,ob,d,h": "表姊夫 / 表妹夫",
+            "m,lb,d,h": "表姊夫 / 表妹夫",
+            "m_bro,d,h": "表姊夫 / 表妹夫",
+            "m,os,d,h": "表姊夫 / 表妹夫",
+            "m,ls,d,h": "表姊夫 / 表妹夫",
+            "m_sis,d,h": "表姊夫 / 表妹夫",
+
+            "f,os,s,s": "表姪",
+            "f,ls,s,s": "表姪",
+            "f_sis,s,s": "表姪",
+            "m,ob,s,s": "表姪",
+            "m,lb,s,s": "表姪",
+            "m_bro,s,s": "表姪",
+            "m,os,s,s": "表姪",
+            "m,ls,s,s": "表姪",
+            "m_sis,s,s": "表姪",
+
+            "f,os,s,d": "表姪女",
+            "f,ls,s,d": "表姪女",
+            "f_sis,s,d": "表姪女",
+            "m,ob,s,d": "表姪女",
+            "m,lb,s,d": "表姪女",
+            "m_bro,s,d": "表姪女",
+            "m,os,s,d": "表姪女",
+            "m,ls,s,d": "表姪女",
+            "m_sis,s,d": "表姪女",
+
+            "f,os,d,s": "表外甥",
+            "f,ls,d,s": "表外甥",
+            "f_sis,d,s": "表外甥",
+            "m,ob,d,s": "表外甥",
+            "m,lb,d,s": "表外甥",
+            "m_bro,d,s": "表外甥",
+            "m,os,d,s": "表外甥",
+            "m,ls,d,s": "表外甥",
+            "m_sis,d,s": "表外甥",
+
+            "f,os,d,d": "表外甥女",
+            "f,ls,d,d": "表外甥女",
+            "f_sis,d,d": "表外甥女",
+            "m,ob,d,d": "表外甥女",
+            "m,lb,d,d": "表外甥女",
+            "m_bro,d,d": "表外甥女",
+            "m,os,d,d": "表外甥女",
+            "m,ls,d,d": "表外甥女",
+            "m_sis,d,d": "表外甥女",
+
+            // 夫家親戚
+            "h,f": "公公",
+            "h,m": "婆婆",
+            "h,f,f": "太公 (夫祖父)",
+            "h,f,m": "太婆 (夫祖母)",
+            "h,m,f": "夫外公",
+            "h,m,m": "夫外婆",
+            "h,ob": "大伯",
+            "h,ob,w": "大嫂",
+            "h,lb": "小叔",
+            "h,lb,w": "小嬸",
+            "h,os": "大姑",
+            "h,os,h": "大姑丈",
+            "h,ls": "小姑",
+            "h,ls,h": "小姑丈",
+            "h,ob,s": "姪子",
+            "h,ob,d": "姪女",
+            "h,lb,s": "姪子",
+            "h,lb,d": "姪女",
+            "h,os,s": "外甥",
+            "h,os,d": "外甥女",
+            "h,ls,s": "外甥",
+            "h,ls,d": "外甥女",
+
+            // 妻家親戚
+            "w,f": "岳父 (丈人)",
+            "w,m": "岳母 (丈母娘)",
+            "w,f,f": "太岳父 (妻祖父)",
+            "w,f,m": "太岳母 (妻祖母)",
+            "w,m,f": "妻外公",
+            "w,m,m": "妻外婆",
+            "w,ob": "大舅子",
+            "w,ob,w": "大舅嫂",
+            "w,lb": "小舅子",
+            "w,lb,w": "小舅媳",
+            "w,os": "大姨子",
+            "w,os,h": "襟兄 (連襟)",
+            "w,ls": "小姨子",
+            "w,ls,h": "襟弟 (連襟)",
+            "w,ob,s": "內姪",
+            "w,ob,d": "內姪女",
+            "w,lb,s": "內姪",
+            "w,lb,d": "內姪女",
+            "w,os,s": "姨甥",
+            "w,os,d": "姨甥女",
+            "w,ls,s": "姨甥",
+            "w,ls,d": "姨甥女",
+
+            // 親家
+            "s,w,f": "親家公",
+            "s,w,m": "親家母",
+            "d,h,f": "親家公",
+            "d,h,m": "親家母",
+
+            // 晚輩與孫輩
+            "s,w": "媳婦",
+            "d,h": "女婿",
+            "s,s": "孫子",
+            "s,d": "孫女",
+            "d,s": "外孫",
+            "d,d": "外孫女",
+            "s,s,w": "孫媳婦",
+            "s,d,h": "孫女婿",
+            "d,s,w": "外孫媳婦",
+            "d,d,h": "外孫女婿",
+            "s,s,s": "曾孫",
+            "s,s,d": "曾孫女",
+            "d,s,s": "外曾孫",
+            "d,s,d": "外曾孫女"
+        };
+
+        function addRelation(rel) {
+            if (chain.length >= 6) {
+                alert("關係層數太多啦！建議最多輸入 6 層以內比較準確喔！");
+                return;
+            }
+            chain.push(rel);
+            calculateTitle();
+        }
+
+        function undoRelation() {
+            chain.pop();
+            calculateTitle();
+        }
+
+        function clearRelation() {
+            chain = [];
+            calculateTitle();
+        }
+
+        function simplifyChain(tokens, isMale) {
+            let current = tokens.join(",");
+            let changed = true;
+            let loopGuard = 0;
+
+            // 依個人性別動態建立「第一層手足互相回推」規則
+            // 例如：女生說「姊姊的妹妹」或「哥哥的妹妹」，可能是「我自己」（或另一個姊姊/妹妹）
+            const selfSiblingRules = isMale ? [
+                { pattern: /^ob,lb$/, target: "me_or_bro" },
+                { pattern: /^lb,ob$/, target: "me_or_bro" },
+                { pattern: /^os,lb$/, target: "me_or_bro" },
+                { pattern: /^ls,ob$/, target: "me_or_bro" },
+                { pattern: /^ob,ls$/, target: "os/ls" },
+                { pattern: /^lb,os$/, target: "os/ls" },
+                { pattern: /^os,ls$/, target: "os/ls" },
+                { pattern: /^ls,os$/, target: "os/ls" }
+            ] : [
+                { pattern: /^os,ls$/, target: "me_or_sis" },
+                { pattern: /^ls,os$/, target: "me_or_sis" },
+                { pattern: /^ob,ls$/, target: "me_or_sis" },
+                { pattern: /^lb,os$/, target: "me_or_sis" },
+                { pattern: /^os,lb$/, target: "ob/lb" },
+                { pattern: /^ls,ob$/, target: "ob/lb" },
+                { pattern: /^ob,lb$/, target: "ob/lb" },
+                { pattern: /^lb,ob$/, target: "ob/lb" }
+            ];
+
+            // 若「我自己 / 姊姊 / 妹妹」後面還接著親戚（如：姊姊的妹妹的爸爸、姊姊的妹妹的兒子）
+            // 則將其展開為手足等效節點以便繼續向後推導
+            const continuationRules = [
+                { pattern: /^me_or_bro,/, target: "ob," },
+                { pattern: /^me_or_sis,/, target: "os," },
+                { pattern: /^ob\/lb,/, target: "ob," },
+                { pattern: /^os\/ls,/, target: "os," },
+                { pattern: /(^|,)w_or_sis,/, target: "$1w," },
+                { pattern: /(^|,)h_or_bro,/, target: "$1h," }
+            ];
+
+            const allRules = [...selfSiblingRules, ...continuationRules, ...baseReductionRules];
+
+            while (changed && loopGuard < 25) {
+                changed = false;
+                loopGuard++;
+                for (let rule of allRules) {
+                    const next = current.replace(rule.pattern, rule.target);
+                    if (next !== current) {
+                        current = next.replace(/^,|,$/g, "").replace(/,,+/g, ",");
+                        changed = true;
+                    }
+                }
+            }
+            return current;
+        }
+
+        function calculateTitle() {
+            const isMale = document.querySelector('input[name="myGender"]:checked').value === "1";
+            const chainText = chain.length === 0 ? "我" : "我的" + chain.join("的");
+            document.getElementById("relation-chain").innerText = chainText;
+            document.getElementById("chain-count").innerText = `${chain.length} 層關係`;
+
+            // 檢查邏輯防呆（例如選男生卻點「我的老公」）
+            if (chain.length > 0) {
+                if (isMale && chain[0] === "老公") {
+                    document.getElementById("title-result").innerText = "先生 / 伴侶 (目前性別設為男生)";
+                    document.getElementById("btn-target-name").innerText = "伴侶";
+                    return;
+                }
+                if (!isMale && chain[0] === "老婆") {
+                    document.getElementById("title-result").innerText = "太太 / 伴侶 (目前性別設為女生)";
+                    document.getElementById("btn-target-name").innerText = "伴侶";
+                    return;
+                }
+            }
+
+            const rawTokens = chain.map(r => tokenMap[r]);
+            const simplifiedKey = simplifyChain(rawTokens, isMale);
+
+            let result = exactTitles[simplifiedKey];
+
+            // 若經過多重化簡後仍無精確稱謂，進行智慧親屬輩分推斷
+            if (!result) {
+                const parts = simplifiedKey.split(",");
+                const last = parts[parts.length - 1];
+                const isWifeSide = parts[0] === "w";
+                const isHusbandSide = parts[0] === "h";
+
+                if (isWifeSide && (last === "f" || last === "m")) {
+                    result = last === "f" ? "岳父 (丈人)" : "岳母 (丈母娘)";
+                } else if (isHusbandSide && (last === "f" || last === "m")) {
+                    result = last === "f" ? "公公" : "婆婆";
+                } else if (last === "s" || last === "d") {
+                    result = parts.length >= 2 ? "晚輩親戚 (姪/甥/孫輩)" : "小孩";
+                } else if (last === "f" || last === "m") {
+                    result = "長輩親戚 (叔伯姑姨舅/祖輩)";
+                } else if (last === "w" || last === "h") {
+                    result = "姻親親戚";
+                } else {
+                    result = "遠房親戚 (微笑喊聲好！)";
+                }
+            }
+
+            document.getElementById("title-result").innerText = result;
+            document.getElementById("btn-target-name").innerText = result.split(" ")[0];
+        }
+
+        // 將稱謂計算結果帶入紅包計算機
+        function transferToRedEnvelope() {
+            const titleText = document.getElementById("title-result").innerText;
+            const targetSelect = document.getElementById("re-target");
+
+            if (titleText.includes("爸爸") || titleText.includes("媽媽") || titleText.includes("公公") || titleText.includes("婆婆") || titleText.includes("岳父") || titleText.includes("岳母")) {
+                targetSelect.value = "parents";
+            } else if (titleText.includes("阿公") || titleText.includes("阿嬤") || titleText.includes("祖") || titleText.includes("太公") || titleText.includes("太婆")) {
+                targetSelect.value = "grandparents";
+            } else if (titleText === "兒子" || titleText === "女兒") {
+                targetSelect.value = "own_child";
+            } else if (titleText.includes("伯") || titleText.includes("叔") || titleText.includes("姑") || titleText.includes("舅") || titleText.includes("姨") || titleText.includes("長輩")) {
+                targetSelect.value = "elder_relative";
+            } else {
+                targetSelect.value = "junior";
+            }
+
+            switchTab('money');
+            updateMoneyForm();
+        }
+
+        // ==========================================
+        // 第二部分：紅包金額計算邏輯
+        // ==========================================
+        const validAmounts = [200, 600, 800, 1000, 1200, 1600, 2000, 2200, 2600, 3000, 3200, 3600, 6000, 6600, 8000, 8800, 10000, 12000, 16000, 20000, 36000];
+
+        function findNearestValidAmount(raw) {
+            return validAmounts.reduce((prev, curr) => 
+                Math.abs(curr - raw) < Math.abs(prev - raw) ? curr : prev
+            );
+        }
+
+        function switchTab(tab) {
+            const tabTitle = document.getElementById("tab-title");
+            const tabMoney = document.getElementById("tab-money");
+            const secTitle = document.getElementById("section-title");
+            const secMoney = document.getElementById("section-money");
+
+            if (tab === 'title') {
+                tabTitle.className = "flex-1 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-red-700 border-b-4 border-red-600 bg-white transition";
+                tabMoney.className = "flex-1 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-gray-500 hover:text-red-600 transition";
+                secTitle.classList.remove("hidden");
+                secMoney.classList.add("hidden");
+            } else {
+                tabMoney.className = "flex-1 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-red-700 border-b-4 border-red-600 bg-white transition";
+                tabTitle.className = "flex-1 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-gray-500 hover:text-red-600 transition";
+                secMoney.classList.remove("hidden");
+                secTitle.classList.add("hidden");
+                calculateRedEnvelope();
+            }
+        }
+
+        function updateMoneyForm() {
+            const target = document.getElementById("re-target").value;
+            const juniorDiv = document.getElementById("junior-options");
+            
+            if (target === "junior" || target === "own_child") {
+                juniorDiv.classList.remove("hidden");
+            } else {
+                juniorDiv.classList.add("hidden");
+            }
+            calculateRedEnvelope();
+        }
+
+        function syncAgeFromStage() {
+            const stage = document.getElementById("re-stage").value;
+            const ageInput = document.getElementById("re-age");
+            const stageToAge = {
+                "baby": 3,
+                "elementary": 10,
+                "junior_high": 14,
+                "senior_high": 17,
+                "college": 20,
+                "grad": 24
+            };
+            ageInput.value = stageToAge[stage];
+            document.getElementById("age-display").innerText = ageInput.value;
+            calculateRedEnvelope();
+        }
+
+        function syncStageFromAge() {
+            const age = parseInt(document.getElementById("re-age").value);
+            document.getElementById("age-display").innerText = age;
+            const stageSelect = document.getElementById("re-stage");
+
+            if (age <= 6) stageSelect.value = "baby";
+            else if (age <= 12) stageSelect.value = "elementary";
+            else if (age <= 15) stageSelect.value = "junior_high";
+            else if (age <= 18) stageSelect.value = "senior_high";
+            else if (age <= 22) stageSelect.value = "college";
+            else stageSelect.value = "grad";
+
+            calculateRedEnvelope();
+        }
+
+        function calculateRedEnvelope() {
+            const target = document.getElementById("re-target").value;
+            const stage = document.getElementById("re-stage").value;
+            const closeness = parseFloat(document.getElementById("re-closeness").value);
+            const budget = parseFloat(document.getElementById("re-budget").value);
+
+            let baseAmount = 1200;
+            let rangeText = "";
+            let adviceText = "";
+
+            if (target === "junior" || target === "own_child") {
+                const multiplier = (target === "own_child") ? 1.5 : 1.0;
+                switch (stage) {
+                    case "baby":
+                        baseAmount = 600 * multiplier;
+                        rangeText = "200 ~ 600";
+                        adviceText = "💡 學齡前幼兒主要都是父母代收，象徵性討個吉利即可，建議 200 或 600 元。";
+                        break;
+                    case "elementary":
+                        baseAmount = 1000 * multiplier;
+                        rangeText = "600 ~ 1,200";
+                        adviceText = "💡 國小階段開始對金錢有概念，包 600 至 1,200 元最為合適，既討喜又不造成家長負擔。";
+                        break;
+                    case "junior_high":
+                        baseAmount = 1200 * multiplier;
+                        rangeText = "1,000 ~ 1,600";
+                        adviceText = "💡 國中生開銷變大，通常行情落在 1,200 元左右，若交情特別好可包到 1,600 元。";
+                        break;
+                    case "senior_high":
+                        baseAmount = 1600 * multiplier;
+                        rangeText = "1,200 ~ 2,000";
+                        adviceText = "💡 高中生已經是大孩子了，建議 1,600 或 2,000 元，讓他們過年能買點自己喜歡的東西。";
+                        break;
+                    case "college":
+                        baseAmount = 2000 * multiplier;
+                        rangeText = "1,600 ~ 2,600";
+                        adviceText = "💡 大學生生活費需求高，建議 2,000 至 2,600 元；若是自己小孩可酌情包到 3,600 元。";
+                        break;
+                    case "grad":
+                        baseAmount = 2600 * multiplier;
+                        rangeText = "2,000 ~ 3,600";
+                        adviceText = "💡 研究所或剛出社會尚未結婚，有些長輩仍會給紅包當作鼓勵；若對方已有穩定工作，其實也可以不包或互道恭喜即可！";
+                        break;
+                }
+            } else if (target === "parents") {
+                baseAmount = 6600;
+                rangeText = "3,600 ~ 12,000+";
+                adviceText = "💡 給父母、公婆的紅包代表孝心，社會新鮮人可從 3,600 或 6,000 起跳，出社會多年建議 6,600 至 12,000 元以上。";
+            } else if (target === "grandparents") {
+                baseAmount = 3600;
+                rangeText = "2,000 ~ 6,600";
+                adviceText = "💡 給阿公阿嬤的紅包象徵添福壽，一般行情落在 3,600 或 6,000 元，心意最重要！";
+            } else if (target === "elder_relative") {
+                baseAmount = 2000;
+                rangeText = "1,200 ~ 3,600";
+                adviceText = "💡 若過去曾受過該位長輩特別照顧（如叔伯姑姨），出社會後可包 2,000 至 3,600 元表達感謝；一般長輩則視交情而定。";
+            }
+
+            let calculated = baseAmount * closeness * budget;
+            let finalAmount = findNearestValidAmount(calculated);
+
+            document.getElementById("money-result").innerText = finalAmount.toLocaleString();
+            document.getElementById("money-range").innerText = `(一般行情: ${rangeText})`;
+            document.getElementById("money-advice").innerText = adviceText;
+        }
+    </script>
+</body>
+</html>
